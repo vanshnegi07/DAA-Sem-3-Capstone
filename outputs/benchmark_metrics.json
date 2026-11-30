@@ -1,0 +1,259 @@
+{
+  "sorting": {
+    "sizes": [
+      100,
+      500,
+      1000,
+      2500,
+      5000
+    ],
+    "series_ms": {
+      "Merge Sort": [
+        0.261,
+        1.773,
+        3.845,
+        10.948,
+        24.037
+      ],
+      "3-Way Quick Sort": [
+        0.147,
+        0.804,
+        1.614,
+        3.828,
+        7.9
+      ],
+      "Heap Sort": [
+        0.412,
+        2.892,
+        6.545,
+        19.307,
+        42.248
+      ],
+      "Insertion Sort": [
+        0.508,
+        13.219,
+        54.878,
+        344.937,
+        1417.66
+      ],
+      "Python sorted()": [
+        0.02,
+        0.118,
+        0.269,
+        0.779,
+        1.692
+      ]
+    }
+  },
+  "knapsack": {
+    "sizes": [
+      50,
+      150,
+      300,
+      600,
+      900
+    ],
+    "capacity_kg": 220,
+    "series_ms": {
+      "2D DP (Traceback)": [
+        0.964,
+        2.762,
+        5.464,
+        10.821,
+        16.252
+      ],
+      "Top-Down Memo DP": [
+        5.505,
+        24.566,
+        56.222,
+        128.213,
+        198.986
+      ],
+      "1D DP (O(W) Space)": [
+        0.678,
+        1.827,
+        3.824,
+        7.108,
+        11.225
+      ],
+      "Greedy (Ratio)": [
+        0.042,
+        0.114,
+        0.219,
+        0.437,
+        0.654
+      ]
+    },
+    "quality_gap": [
+      {
+        "n": 50,
+        "dp_utility": 2576,
+        "greedy_utility": 2566
+      },
+      {
+        "n": 150,
+        "dp_utility": 3945,
+        "greedy_utility": 3941
+      },
+      {
+        "n": 300,
+        "dp_utility": 4722,
+        "greedy_utility": 4722
+      },
+      {
+        "n": 600,
+        "dp_utility": 6025,
+        "greedy_utility": 6025
+      },
+      {
+        "n": 900,
+        "dp_utility": 6862,
+        "greedy_utility": 6862
+      }
+    ]
+  },
+  "dijkstra": {
+    "vertices": [
+      100,
+      250,
+      500,
+      1000,
+      2000
+    ],
+    "edges": [
+      247,
+      625,
+      1249,
+      2498,
+      5000
+    ],
+    "full_ms": [
+      0.095,
+      0.259,
+      0.568,
+      1.225,
+      2.71
+    ],
+    "early_exit_20_ms": [
+      0.108,
+      0.277,
+      0.564,
+      1.262,
+      3.031
+    ]
+  },
+  "tsp": {
+    "k_stops": [
+      10,
+      25,
+      50,
+      75,
+      100
+    ],
+    "nn_ms": [
+      0.009,
+      0.04,
+      0.165,
+      0.353,
+      0.593
+    ],
+    "two_opt_naive_ms": [
+      0.315,
+      1.722,
+      13.192,
+      65.082,
+      298.41
+    ],
+    "two_opt_delta_ms": [
+      0.043,
+      0.131,
+      0.575,
+      1.917,
+      6.389
+    ],
+    "two_opt_plus_oropt_ms": [
+      0.07,
+      0.264,
+      1.53,
+      6.012,
+      8.797
+    ],
+    "nn_km": [
+      364.8,
+      536.1,
+      888.1,
+      1124.9,
+      1472.3
+    ],
+    "two_opt_km": [
+      338.6,
+      504.7,
+      854.7,
+      1065.3,
+      1307.4
+    ],
+    "or_opt_km": [
+      338.6,
+      504.7,
+      848.5,
+      1036.9,
+      1305.5
+    ]
+  },
+  "pipeline": [
+    {
+      "dataset": "small",
+      "parcels": 15,
+      "hubs": 12,
+      "capacity_kg": 45,
+      "chosen": 6,
+      "stops": 6,
+      "utility": 550,
+      "sort_ms": 0.077,
+      "knapsack_ms": 0.087,
+      "dijkstra_early_ms": 0.121,
+      "dijkstra_full_ms": 0.082,
+      "nn_tsp_ms": 0.01,
+      "two_opt_naive_ms": 0.052,
+      "refined_opt_ms": 0.026,
+      "nn_km": 48.5,
+      "refined_km": 37.5
+    },
+    {
+      "dataset": "medium",
+      "parcels": 250,
+      "hubs": 120,
+      "capacity_kg": 140,
+      "chosen": 47,
+      "stops": 45,
+      "utility": 3646,
+      "sort_ms": 0.825,
+      "knapsack_ms": 2.927,
+      "dijkstra_early_ms": 6.742,
+      "dijkstra_full_ms": 6.03,
+      "nn_tsp_ms": 0.154,
+      "two_opt_naive_ms": 13.734,
+      "refined_opt_ms": 1.113,
+      "nn_km": 556.3,
+      "refined_km": 468.4
+    },
+    {
+      "dataset": "large",
+      "parcels": 1200,
+      "hubs": 350,
+      "capacity_kg": 420,
+      "chosen": 150,
+      "stops": 125,
+      "utility": 11969,
+      "sort_ms": 4.89,
+      "knapsack_ms": 44.523,
+      "dijkstra_early_ms": 59.466,
+      "dijkstra_full_ms": 51.569,
+      "nn_tsp_ms": 1.166,
+      "two_opt_naive_ms": 506.399,
+      "refined_opt_ms": 16.257,
+      "nn_km": 1535.7,
+      "refined_km": 1405.6
+    }
+  ]
+}

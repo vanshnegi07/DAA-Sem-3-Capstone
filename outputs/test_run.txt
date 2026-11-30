@@ -1,0 +1,18 @@
+test_12_small_dataset_and_multi_trip_dispatch (__main__.TestEndToEndEngine.test_12_small_dataset_and_multi_trip_dispatch) ... ok
+test_13_unreachable_destination_isolated_cleanly (__main__.TestEndToEndEngine.test_13_unreachable_destination_isolated_cleanly) ... ok
+test_08_dijkstra_matches_floyd_warshall (__main__.TestGraphAndTSP.test_08_dijkstra_matches_floyd_warshall) ... ok
+test_09_early_stop_dijkstra_matches_full (__main__.TestGraphAndTSP.test_09_early_stop_dijkstra_matches_full) ... ok
+test_10_negative_road_weight_rejected (__main__.TestGraphAndTSP.test_10_negative_road_weight_rejected) ... ok
+test_11_held_karp_bounds_nn_and_local_search (__main__.TestGraphAndTSP.test_11_held_karp_bounds_nn_and_local_search) ... ok
+test_05_2d_dp_matches_bruteforce (__main__.TestKnapsackDP.test_05_2d_dp_matches_bruteforce) ... ok
+test_06_memo_and_1d_agree_with_2d (__main__.TestKnapsackDP.test_06_memo_and_1d_agree_with_2d) ... ok
+test_07_zero_capacity_and_overweight_item (__main__.TestKnapsackDP.test_07_zero_capacity_and_overweight_item) ... ok
+test_01_merge_sort_matches_builtin (__main__.TestSortingAlgorithms.test_01_merge_sort_matches_builtin) ... ok
+test_02_merge_sort_is_stable_on_ties (__main__.TestSortingAlgorithms.test_02_merge_sort_is_stable_on_ties) ... ok
+test_03_quick_heap_insertion_agree (__main__.TestSortingAlgorithms.test_03_quick_heap_insertion_agree) ... ok
+test_04_empty_and_single_edge_cases (__main__.TestSortingAlgorithms.test_04_empty_and_single_edge_cases) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.047s
+
+OK

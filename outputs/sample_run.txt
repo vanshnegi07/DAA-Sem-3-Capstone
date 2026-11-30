@@ -1,0 +1,117 @@
+
+============================================================================
+  MINI-COURIER PLANNER | Dataset: SMALL (15 parcels, 12 hubs, 20 roads)
+============================================================================
+
+[PHASE 1] Incoming Parcel Manifest (arrival order):
+ID     Hub   Wt(kg)  Prio  Deadline  Tier      Utility
+CR101  CYB   14      5     3.0       EXPRESS   111
+CR102  HUD   11      4     4.0       STANDARD  84
+CR103  SOH   6       5     3.5       EXPRESS   110
+CR104  GCR   9       4     4.0       EXPRESS   94
+CR105  PAL   13      3     6.5       STANDARD  64
+CR106  DLF   5       4     4.0       EXPRESS   94
+CR107  BDP   16      3     7.5       STANDARD  62
+CR108  IMT   12      2     9.0       STANDARD  44
+CR109  UDY   7       4     5.5       STANDARD  81
+CR110  S14   8       3     6.5       STANDARD  64
+CR111  MGR   10      5     5.0       EXPRESS   107
+CR112  BDP   4       2     11.0      STANDARD  40
+CR113  IMT   9       4     8.0       STANDARD  76
+CR114  GCR   6       1     12.5      STANDARD  22
+CR115  PAL   5       2     10.0      STANDARD  42
+
+[PHASE 2a] Parcel Prioritization via Merge Sort (stable, O(n log n))
+Rank  ID     Hub   Wt(kg)  Prio  Deadline  Tier      Utility
+1     CR101  CYB   14      5     3.0       EXPRESS   111
+2     CR103  SOH   6       5     3.5       EXPRESS   110
+3     CR104  GCR   9       4     4.0       EXPRESS   94
+4     CR106  DLF   5       4     4.0       EXPRESS   94
+5     CR102  HUD   11      4     4.0       STANDARD  84
+6     CR111  MGR   10      5     5.0       EXPRESS   107
+7     CR109  UDY   7       4     5.5       STANDARD  81
+8     CR105  PAL   13      3     6.5       STANDARD  64
+9     CR110  S14   8       3     6.5       STANDARD  64
+10    CR107  BDP   16      3     7.5       STANDARD  62
+11    CR113  IMT   9       4     8.0       STANDARD  76
+12    CR108  IMT   12      2     9.0       STANDARD  44
+13    CR115  PAL   5       2     10.0      STANDARD  42
+14    CR112  BDP   4       2     11.0      STANDARD  40
+15    CR114  GCR   6       1     12.5      STANDARD  22
+  -> Key order verified identical across Merge, 3-Way Quick, Heap, and Insertion Sort.
+
+[PHASE 2b] 0/1 Knapsack Dynamic Programming (capacity = 45 kg)
+  DP Table Snapshot (capacity step = 5 kg):
+               0    5   10   15   20   25   30   35   40   45
+  EMPTY        0    0    0    0    0    0    0    0    0    0
+  CR101        0    0    0  111  111  111  111  111  111  111
+  CR103        0    0  110  111  221  221  221  221  221  221
+  CR104        0    0  110  204  221  221  315  315  315  315
+  CR106        0   94  110  204  298  315  315  409  409  409
+  CR102        0   94  110  204  298  315  315  409  409  493
+  CR111        0   94  110  204  298  315  405  422  422  516
+  CR109        0   94  110  204  298  315  405  422  486  516
+  CR105        0   94  110  204  298  315  405  422  486  516
+  CR110        0   94  110  204  298  315  405  443  486  550
+  CR107        0   94  110  204  298  315  405  443  486  550
+  CR113        0   94  110  204  298  315  405  443  486  550
+  CR108        0   94  110  204  298  315  405  443  486  550
+  CR115        0   94  136  204  298  340  405  447  486  550
+  CR112        0   94  150  244  298  351  405  447  496  550
+  CR114        0   94  150  244  298  351  405  447  496  550
+
+  Optimal Utility (DP)      : 550
+  Greedy (Utility/Weight)   : 526 (DP gain: +24)
+  Greedy (Earliest Deadline): 493 (DP gain: +57)
+  Selected Parcels (6)    : ['CR103', 'CR104', 'CR106', 'CR111', 'CR109', 'CR110']
+  Vehicle Weight Loaded     : 45 / 45 kg
+
+[PHASE 3a] Dijkstra Shortest-Path Distance Matrix (km)
+            HUB    DLF    GCR    MGR    S14    SOH    UDY
+  HUB       0.0   11.5    9.0    8.0    3.5    4.0    9.5
+  DLF      11.5    0.0    4.5    3.5    8.0   13.0    6.0
+  GCR       9.0    4.5    0.0    8.0   12.5    9.5   10.5
+  MGR       8.0    3.5    8.0    0.0    4.5    9.5    6.5
+  S14       3.5    8.0   12.5    4.5    0.0    7.5    6.0
+  SOH       4.0   13.0    9.5    9.5    7.5    0.0   13.5
+  UDY       9.5    6.0   10.5    6.5    6.0   13.5    0.0
+
+  Shortest Paths from HUB:
+    HUB -> DLF : HUB -> S14 -> MGR -> DLF       (11.5 km)
+    HUB -> GCR : HUB -> HUD -> GCR              (9.0 km)
+    HUB -> MGR : HUB -> S14 -> MGR              (8.0 km)
+    HUB -> S14 : HUB -> S14                     (3.5 km)
+    HUB -> SOH : HUB -> SOH                     (4.0 km)
+    HUB -> UDY : HUB -> S14 -> UDY              (9.5 km)
+
+[PHASE 3b] Nearest-Neighbour TSP Approximation
+  NN Stop Tour     : HUB -> S14 -> MGR -> DLF -> GCR -> SOH -> UDY -> HUB
+  NN Total Distance: 48.5 km
+
+[PHASE 4] Route Local-Search Refinement (2-opt + Or-opt)
+  After 2-opt      : HUB -> SOH -> GCR -> DLF -> MGR -> UDY -> S14 -> HUB (37.5 km)
+  After 2-opt+OrOpt: HUB -> SOH -> GCR -> DLF -> MGR -> UDY -> S14 -> HUB (37.5 km)
+  Held-Karp Exact  : HUB -> SOH -> GCR -> DLF -> MGR -> UDY -> S14 -> HUB (37.5 km) [NN gap: +11.0 km, Refined ratio: 1.000]
+
+  Expanded Road Path : HUB -> SOH -> HUD -> GCR -> DLF -> MGR -> CYB -> UDY -> S14 -> HUB
+  Estimated Trip Time: 1.44 hr (40 km/h + 5 min/stop)
+
+  Delivery SLA Check (ETA vs Deadline):
+    CR103 @ SOH  | ETA  0.10h / DL  3.5h | slack +3.40h [ON TIME]
+    CR104 @ GCR  | ETA  0.42h / DL  4.0h | slack +3.58h [ON TIME]
+    CR106 @ DLF  | ETA  0.62h / DL  4.0h | slack +3.38h [ON TIME]
+    CR111 @ MGR  | ETA  0.79h / DL  5.0h | slack +4.21h [ON TIME]
+    CR109 @ UDY  | ETA  1.03h / DL  5.5h | slack +4.47h [ON TIME]
+    CR110 @ S14  | ETA  1.27h / DL  6.5h | slack +5.23h [ON TIME]
+
+  Deferred for Next Trip (9): ['CR101', 'CR102', 'CR105', 'CR107', 'CR113', 'CR108', 'CR115', 'CR112', 'CR114']
+
+============================================================================
+  MULTI-TRIP DISPATCH SCHEDULE (ALL REMAINING PARCELS)
+============================================================================
+  Trip #1:  6 parcels ( 45/45 kg, utility  550) |  6 stops |   37.5 km |  1.44h | late=0
+  Trip #2:  5 parcels ( 43/45 kg, utility  353) |  5 stops |   59.5 km |  1.90h | late=0
+  Trip #3:  3 parcels ( 41/45 kg, utility  170) |  3 stops |   53.5 km |  1.59h | late=0
+  Trip #4:  1 parcels (  6/45 kg, utility   22) |  1 stops |   18.0 km |  0.53h | late=0
+
+  Exported trip summary to outputs/sample_plan.json

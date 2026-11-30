@@ -1,0 +1,62 @@
+{
+  "dataset": "small",
+  "capacity_kg": 45,
+  "depot": "HUB",
+  "optimal_utility": 550,
+  "loaded_weight_kg": 45,
+  "selected_parcels": [
+    "CR103",
+    "CR104",
+    "CR106",
+    "CR111",
+    "CR109",
+    "CR110"
+  ],
+  "deferred_parcels": [
+    "CR101",
+    "CR102",
+    "CR105",
+    "CR107",
+    "CR113",
+    "CR108",
+    "CR115",
+    "CR112",
+    "CR114"
+  ],
+  "nn_tour": [
+    "HUB",
+    "S14",
+    "MGR",
+    "DLF",
+    "GCR",
+    "SOH",
+    "UDY",
+    "HUB"
+  ],
+  "nn_distance_km": 48.5,
+  "refined_tour": [
+    "HUB",
+    "SOH",
+    "GCR",
+    "DLF",
+    "MGR",
+    "UDY",
+    "S14",
+    "HUB"
+  ],
+  "refined_distance_km": 37.5,
+  "full_road_path": [
+    "HUB",
+    "SOH",
+    "HUD",
+    "GCR",
+    "DLF",
+    "MGR",
+    "CYB",
+    "UDY",
+    "S14",
+    "HUB"
+  ],
+  "total_trip_hr": 1.437,
+  "missed_deadlines": []
+}
