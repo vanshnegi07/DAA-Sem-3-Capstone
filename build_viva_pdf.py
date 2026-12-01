@@ -314,6 +314,38 @@ def build_html() -> str:
         ),
     ])
 
+    sec7 = "".join([
+        qa_card(
+            26,
+            "How does your HTML/CSS/JS frontend talk to the Python DAA algorithms?",
+            "<p><code>app.py</code> starts a local Python web server on port <code>8000</code> and serves <code>frontend/index.html</code>, "
+            "<code>styles.css</code>, and <code>app.js</code>. Whenever you change the capacity slider, switch datasets, or add a new parcel, "
+            "<code>app.js</code> sends a <code>POST /api/plan</code> request with JSON data. <code>app.py</code> runs the real Python functions "
+            "(Merge Sort, 0/1 Knapsack DP, Dijkstra, 2-opt, Or-opt, Held-Karp) and returns the updated route, DP table, and ETAs in milliseconds.</p>"
+        ),
+        qa_card(
+            27,
+            "Why did you use Python's built-in http.server in app.py instead of Flask or Django?",
+            "<p>Because the assignment requires pure Python without heavy setup. Using Python's built-in <code>ThreadingHTTPServer</code> "
+            "means anyone (including the examiner) can run <code>python3 app.py</code> right away with <strong>zero pip installs</strong>, "
+            "while keeping one shared Python source of truth for the CLI, unit tests, and Web UI.</p>"
+        ),
+        qa_card(
+            28,
+            "How is the interactive road map drawn in the browser?",
+            "<p><code>app.js</code> draws the 12-hub Gurugram network inside an <code>&lt;svg&gt;</code> element using hub coordinates from "
+            "<code>app.py</code>. It draws gray road lines, red arrows along the expanded Dijkstra road path, and optional dashed indigo lines "
+            "for the Nearest-Neighbour tour so you can visually see the suboptimal crossing that 2-opt removes. Hovering over any hub shows its ETA and parcels.</p>"
+        ),
+        qa_card(
+            29,
+            "How did you test that the web API actually works properly?",
+            "<p>In <code>tests.py</code>, test <code>T14</code> (<code>test_14_web_api_payload_and_custom_parcel</code>) calls "
+            "<code>run_plan_payload()</code> directly, verifies the small preset returns utility <code>550</code> and <code>37.5 km</code>, "
+            "and checks that adding a custom express parcel dynamically increases the optimal utility (all <strong>14/14</strong> tests pass).</p>"
+        ),
+    ])
+
     comp_tbl = make_table(
         ["Algorithm", "Best Time", "Average Time", "Worst Time", "Extra Space", "Key Property"],
         [
@@ -481,7 +513,10 @@ def build_html() -> str:
   <h2 class="sec-head">Part G: Live Code Modification &amp; Bug-Finding Questions</h2>
   {sec6}
 
-  <h2 class="sec-head">Part H: Complexity Cheat Sheet (Last-Minute Revision)</h2>
+  <h2 class="sec-head">Part H: Dynamic Web Frontend (HTML, CSS, JS &amp; app.py)</h2>
+  {sec7}
+
+  <h2 class="sec-head">Part I: Complexity Cheat Sheet (Last-Minute Revision)</h2>
   {comp_tbl}
 </body>
 </html>
