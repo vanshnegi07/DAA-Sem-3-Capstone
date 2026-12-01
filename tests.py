@@ -208,6 +208,27 @@ class TestEndToEndEngine(unittest.TestCase):
         self.assertEqual(summary.dist_matrix["HUB"]["S14"], 3.5)
         self.assertNotEqual(summary.dist_matrix["HUB"]["S14"], INF)
 
+    def test_14_web_api_payload_and_custom_parcel(self) -> None:
+        from app import run_plan_payload
+
+        res = run_plan_payload({"dataset": "small", "capacity_kg": 45})
+        self.assertEqual(res["knapsack"]["optimal_utility"], 550)
+        self.assertEqual(res["routing"]["refined_distance_km"], 37.5)
+        self.assertEqual(len(res["multi_trips"]), 4)
+
+        custom = list(res["sorted_parcels"]) + [
+            {
+                "parcel_id": "CR999",
+                "destination": "CYB",
+                "weight_kg": 3,
+                "priority": 5,
+                "deadline_hr": 2.0,
+                "service_tier": "EXPRESS",
+            }
+        ]
+        res2 = run_plan_payload({"dataset": "small", "capacity_kg": 45, "parcels": custom})
+        self.assertGreater(res2["knapsack"]["optimal_utility"], 550)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

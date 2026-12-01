@@ -22,7 +22,7 @@ The **Mini-Courier Planner** is a modular Python decision-support prototype buil
 3. **Shortest-Path Distance Matrix** — What are the true road distances between the depot and chosen stops? (Binary-heap **Dijkstra's Algorithm**, verified against **Floyd-Warshall**).
 4. **Delivery Tour & Schedule** — In what order should the vehicle visit the stops, and will every parcel arrive before its deadline? (**Nearest-Neighbour TSP** refined with **O(1)-delta 2-opt** and **Or-opt single-stop relocation**, checked against **Held-Karp exact bitmask DP**).
 
-Tested across 3 dataset scales (`15`, `250`, and `1,200` parcels on `12`, `120`, and `350` road hubs) and verified by **13 automated unit tests** (`tests.py`, 13/13 passing), the pipeline demonstrates two major algorithmic takeaways:
+Tested across 3 dataset scales (`15`, `250`, and `1,200` parcels on `12`, `120`, and `350` road hubs) and verified by **14 automated unit tests** (`tests.py`, 14/14 passing), the pipeline demonstrates two major algorithmic takeaways:
 - **Exact DP beats Greedy on packing**: On the 15-parcel Gurugram manifest (`45 kg` capacity), 0/1 Knapsack DP achieves **550 utility** (`45/45 kg` full load), outperforming Greedy-by-Ratio (`526`, **+24 gain**) and Greedy-by-Deadline (`493`, **+57 gain**).
 - **O(1) delta evaluation removes the routing bottleneck**: Replacing naive `O(k^3)` 2-opt tour re-scoring with `O(1)` edge-delta 2-opt + Or-opt cuts large-scale routing refinement from **506.40 ms** to **16.26 ms** (**31.1x speedup** end-to-end), bringing the full 1,200-parcel pipeline down to **126.3 ms**.
 
@@ -195,11 +195,11 @@ Running `--all-trips` dispatches all remaining 9 parcels across Trips #2–#4 (`
 ## 5. Phase 4: Performance Testing and Optimization (20 Marks)
 
 ### 5.1 Correctness Verification (`tests.py`)
-All **13 unit and property tests** pass (`0.047 s`), cross-checking every algorithm against an independent mathematical oracle:
+All **14 unit and property tests** pass (`0.257 s`), cross-checking every algorithm against an independent mathematical oracle:
 - `T01–T04`: Merge, 3-Way Quick, Heap, and Insertion Sort match `sorted()`, preserve ties (Merge Sort), and handle `n=0, 1`.
 - `T05–T07`: 2D Knapsack DP matches exhaustive `2^n` subset enumeration across 15 random trials, agrees with Top-Down Memoized DP and 1D DP, and handles `capacity=0` and overweight parcels.
 - `T08–T10`: Dijkstra and Target-Aware Early-Exit Dijkstra match Floyd-Warshall (`O(V^3)`) across all pairs; negative edge weights raise `ValueError`.
-- `T11–T13`: Held-Karp exact TSP bounds `Or-opt <= 2-opt <= NN`, `two_opt_delta` matches `two_opt_naive`, multi-trip dispatch delivers 100% of small-dataset parcels, and disconnected islands are isolated cleanly.
+- `T11–T14`: Held-Karp exact TSP bounds `Or-opt <= 2-opt <= NN`, `two_opt_delta` matches `two_opt_naive`, multi-trip dispatch delivers 100% of small-dataset parcels, disconnected islands are isolated cleanly, and `app.py` updates plans dynamically when custom parcels are added.
 
 ![Terminal Capture: Unit Tests](outputs/screen_4_tests.png)
 
@@ -254,13 +254,21 @@ All **13 unit and property tests** pass (`0.047 s`), cross-checking every algori
 
 ---
 
-## 6. Phase 5: Final Report, Demonstration & Viva Readiness (20 Marks)
+## 6. Phase 5: Final Report, Interactive Web UI & Viva Readiness (20 Marks)
 
-### 6.1 Execution Steps
+### 6.1 Interactive HTML / CSS / JS Web Frontend (`app.py` + `frontend/`)
+To make the prototype interactive for live demonstrations and unseen inputs, the project includes a lightweight local web server (`app.py`, built purely on Python's standard `http.server`) paired with a responsive HTML/CSS/JS dashboard (`frontend/index.html`, `frontend/styles.css`, `frontend/app.js`):
+- **Live Controls**: Switch between `small`, `medium`, and `large` presets, drag the vehicle capacity slider (`W`), adjust vehicle speed/stop time, toggle `Or-opt` and `Multi-Trip` mode, or overlay the Nearest-Neighbour tour on the map.
+- **Dynamic Parcel Editor**: Add or remove parcels on the fly; the browser sends `POST /api/plan` to the Python engine and immediately re-renders the SVG Gurugram road map, DP table heatmap, Dijkstra matrix, SLA table, and multi-trip schedule.
+
+![Interactive Web Frontend](outputs/screen_6_frontend_ui.png)
+
+### 6.2 Execution Steps
 ```bash
 cd daa_courier_capstone
-python3 main.py --all-trips        # Sample Gurugram run + multi-trip schedule
-python3 tests.py                   # 13/13 automated correctness checks
+python3 app.py                     # Launch interactive Web UI at http://127.0.0.1:8000
+python3 main.py --all-trips        # Sample Gurugram CLI run + multi-trip schedule
+python3 tests.py                   # 14/14 automated correctness checks
 python3 benchmarks.py              # Re-generate medium/large CSVs & runtime stats
 python3 visuals.py                 # Re-generate diagrams, charts & terminal PNGs
 ```

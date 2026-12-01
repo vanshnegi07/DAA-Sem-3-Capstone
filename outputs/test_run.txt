@@ -1,5 +1,6 @@
 test_12_small_dataset_and_multi_trip_dispatch (__main__.TestEndToEndEngine.test_12_small_dataset_and_multi_trip_dispatch) ... ok
 test_13_unreachable_destination_isolated_cleanly (__main__.TestEndToEndEngine.test_13_unreachable_destination_isolated_cleanly) ... ok
+test_14_web_api_payload_and_custom_parcel (__main__.TestEndToEndEngine.test_14_web_api_payload_and_custom_parcel) ... ok
 test_08_dijkstra_matches_floyd_warshall (__main__.TestGraphAndTSP.test_08_dijkstra_matches_floyd_warshall) ... ok
 test_09_early_stop_dijkstra_matches_full (__main__.TestGraphAndTSP.test_09_early_stop_dijkstra_matches_full) ... ok
 test_10_negative_road_weight_rejected (__main__.TestGraphAndTSP.test_10_negative_road_weight_rejected) ... ok
@@ -13,6 +14,6 @@ test_03_quick_heap_insertion_agree (__main__.TestSortingAlgorithms.test_03_quick
 test_04_empty_and_single_edge_cases (__main__.TestSortingAlgorithms.test_04_empty_and_single_edge_cases) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.047s
+Ran 14 tests in 0.257s
 
 OK

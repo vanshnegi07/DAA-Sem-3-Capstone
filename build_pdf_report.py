@@ -183,7 +183,7 @@ def build_html() -> str:
             ["T01–T04", "Merge, 3-Way Quick, Heap & Insertion Sort match sorted(); stability on ties; empty/single lists", "PASS (4/4)"],
             ["T05–T07", "2D DP matches exhaustive 2^n brute force (15 trials), Top-Down Memo DP & 1D DP; cap=0 & overweight", "PASS (3/3)"],
             ["T08–T10", "Dijkstra & Early-Exit Dijkstra match Floyd-Warshall (O(V^3)); negative edge weight rejected", "PASS (3/3)"],
-            ["T11–T13", "Held-Karp exact TSP bounds Or-opt <= 2-opt <= NN; multi-trip completeness; disconnected island guard", "PASS (3/3)"],
+            ["T11–T14", "Held-Karp exact TSP bounds Or-opt <= 2-opt <= NN; multi-trip completeness; island guard; live Web API test", "PASS (4/4)"],
         ],
     )
 
@@ -210,6 +210,10 @@ def build_html() -> str:
         + code_block("Appendix D2: main.py", "main.py")
         + code_block("Appendix E1: tests.py", "tests.py")
         + code_block("Appendix E2: benchmarks.py", "benchmarks.py")
+        + code_block("Appendix F1: app.py", "app.py")
+        + code_block("Appendix F2: frontend/index.html", "frontend/index.html")
+        + code_block("Appendix F3: frontend/styles.css", "frontend/styles.css")
+        + code_block("Appendix F4: frontend/app.js", "frontend/app.js")
     )
 
     return f"""<!DOCTYPE html>
@@ -334,8 +338,8 @@ def build_html() -> str:
       <li>Phase 2: Package Prioritization and Box Filling</li>
       <li>Phase 3: Route Maker and Graph Processing</li>
       <li>Phase 4: Performance Testing and Optimization</li>
-      <li>Phase 5: Final Report, Demonstration &amp; Viva Readiness</li>
-      <li>Appendices A–E: Full Modular Python Source Code</li>
+      <li>Phase 5: Final Report, Interactive Web UI &amp; Viva Readiness</li>
+      <li>Appendices A–F: Full Modular Python &amp; Frontend Source Code</li>
     </ol>
   </div>
 
@@ -355,8 +359,8 @@ def build_html() -> str:
     <li><strong>Approximation &amp; Local Search (NN-TSP + 2-opt + Or-opt):</strong> Builds and refines a closed delivery tour, verified against Held-Karp exact DP.</li>
   </ul>
   <p>
-    Verified with <strong>13 automated unit tests</strong> (13/13 passing) and profiled on 15, 250, and 1,200 parcels
-    across 12, 120, and 350 road hubs, the pipeline reveals that naive <code>O(k^3)</code> 2-opt was the large-scale
+    Verified with <strong>14 automated unit tests</strong> (14/14 passing) and profiled on 15, 250, and 1,200 parcels
+    across 12, 120, and 350 road hubs, plus a live HTML/CSS/JS web UI (<code>app.py</code>), the pipeline reveals that naive <code>O(k^3)</code> 2-opt was the large-scale
     bottleneck (506.40 ms). Replacing it with <code>O(1)</code> edge-delta 2-opt + Or-opt cut routing refinement to
     <strong>16.26 ms</strong> (<strong>31.1x speedup</strong>), bringing the full 1,200-parcel pipeline down to <strong>126.3 ms</strong>.
   </p>
@@ -417,9 +421,9 @@ def build_html() -> str:
   {img_tag("screen_3_routing_sla.png", "Screenshot 3: Dijkstra matrix, TSP refinement, Held-Karp check, SLA table, and multi-trip schedule.")}
 
   <h1>5. Phase 4: Performance Testing and Optimization</h1>
-  <h2>5.1 Automated Verification Suite (13/13 Passing)</h2>
+  <h2>5.1 Automated Verification Suite (14/14 Passing)</h2>
   {test_tbl}
-  {img_tag("screen_4_tests.png", "Screenshot 4: Unit test verification output (13/13 passing in 0.047 s).")}
+  {img_tag("screen_4_tests.png", "Screenshot 4: Unit test verification output (14/14 passing in 0.257 s).")}
 
   <h2>5.2 Component Runtime Benchmarks</h2>
   {make_table(["Sorting Algorithm", "n=100", "n=500", "n=1,000", "n=2,500", "n=5,000"], s_rows)}
@@ -443,18 +447,29 @@ def build_html() -> str:
   {img_tag("chart_pipeline_breakdown.png", "Figure 6: End-to-end optimized pipeline breakdown across small, medium, and large datasets.", max_w="86%")}
   {img_tag("screen_5_benchmarks.png", "Screenshot 5: Complete benchmark terminal output from benchmarks.py.")}
 
-  <h1>6. Phase 5: Final Report, Demonstration &amp; Viva Readiness</h1>
-  <h2>6.1 Execution Steps</h2>
+  <h1>6. Phase 5: Final Report, Interactive Web UI &amp; Viva Readiness</h1>
+  <h2>6.1 Dynamic HTML / CSS / JS Web Frontend (app.py + frontend/)</h2>
+  <p>
+    To support live interactive demonstrations, a zero-dependency Python HTTP server (<code>app.py</code>) serves a
+    responsive dashboard built with HTML5, CSS Grid (<code>frontend/styles.css</code>), and JavaScript
+    (<code>frontend/app.js</code>). Users can switch datasets, drag the vehicle capacity slider, toggle Or-opt or
+    Nearest-Neighbour route overlays, add/remove parcels on the fly, inspect the 0/1 Knapsack DP heatmap, and hover
+    over hubs on the interactive SVG Gurugram map to inspect arrival ETAs.
+  </p>
+  {img_tag("screen_6_frontend_ui.png", "Screenshot 6: Live interactive HTML/CSS/JS frontend connected to the Python backend.", max_w="98%")}
+
+  <h2>6.2 Execution Steps</h2>
   <pre><code>cd daa_courier_capstone
+python3 app.py                  # Launch interactive Web UI at http://127.0.0.1:8000
 python3 main.py --all-trips     # Sample Gurugram dispatch + multi-trip schedule
-python3 tests.py                # Verify 13/13 correctness tests
+python3 tests.py                # Verify 14/14 correctness tests
 python3 benchmarks.py           # Run scaling benchmarks &amp; export metrics JSON
 python3 visuals.py              # Regenerate diagrams, charts &amp; terminal screenshots</code></pre>
 
-  <h2>6.2 Viva Questions &amp; Answers</h2>
+  <h2>6.3 Viva Questions &amp; Answers</h2>
   {viva_tbl}
 
-  <h2>6.3 Originality Declaration</h2>
+  <h2>6.4 Originality Declaration</h2>
   <div class="sig-box">
     <p style="margin-top:0;">
       I declare that this capstone assignment has been completed individually. All source code, datasets, tests,

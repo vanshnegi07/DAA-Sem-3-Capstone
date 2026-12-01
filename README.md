@@ -13,10 +13,18 @@ The system integrates four core algorithmic paradigms into a modular pipeline:
 
 ```text
 daa_courier_capstone/
+├── app.py                      # Local Python HTTP server + JSON API for Web UI
+├── frontend/
+│   ├── index.html              # Interactive dashboard layout & tabs
+│   ├── styles.css              # Responsive Command-Center UI styling
+│   └── app.js                  # Dynamic SVG map, live parcel editor & API client
 ├── main.py                     # CLI runner (single-trip & multi-trip dispatch)
-├── tests.py                    # 13 automated unit & property tests (unittest)
+├── tests.py                    # 14 automated unit & property tests (unittest)
 ├── benchmarks.py               # Dataset generator & step-by-step profiler
 ├── visuals.py                  # Architecture, route map, charts & terminal captures
+├── build_docx_report.py        # Word (.docx) capstone report builder
+├── build_pdf_report.py         # PDF capstone report builder
+├── build_viva_pdf.py           # Plain-English Viva Q&A PDF builder
 ├── README.md                   # Setup and execution guide
 ├── REPORT.md                   # Complete 5-phase Capstone Report + Viva Q&A
 ├── planner/
@@ -50,18 +58,22 @@ daa_courier_capstone/
 > Core algorithms in `planner/`, `main.py`, and `tests.py` use **only the Python 3 standard library** (Python 3.10+). `matplotlib` and `Pillow` are only needed to regenerate plots and terminal captures.
 
 ```bash
-# 1. Run the sample Gurugram courier scenario (with multi-trip schedule)
+# 1. Launch the interactive HTML/CSS Web UI (runs live Python algorithms)
+python3 app.py
+# Open http://127.0.0.1:8000 in your browser
+
+# 2. Run the sample Gurugram courier CLI scenario (with multi-trip schedule)
 python3 main.py --all-trips
 
-# 2. Run on medium or large datasets, or export JSON
+# 3. Run on medium or large datasets, or export JSON
 python3 main.py --dataset medium --capacity 140 --export-json outputs/trip_medium.json
 
-# 3. Run the 13 automated verification tests
+# 4. Run the 14 automated verification tests
 python3 tests.py
 
-# 4. Run performance benchmarks (regenerates medium/large CSVs and metrics JSON)
+# 5. Run performance benchmarks (regenerates medium/large CSVs and metrics JSON)
 python3 benchmarks.py
 
-# 5. Regenerate figures, charts, and terminal screenshots
+# 6. Regenerate figures, charts, and terminal screenshots
 python3 visuals.py
 ```

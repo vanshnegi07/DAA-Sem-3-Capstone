@@ -308,12 +308,13 @@ def build_report() -> None:
         "3. Phase 2: Package Prioritization and Box Filling",
         "4. Phase 3: Route Maker and Graph Processing",
         "5. Phase 4: Performance Testing and Optimization",
-        "6. Phase 5: Final Report, Demonstration & Viva Readiness",
+        "6. Phase 5: Final Report, Interactive Web UI & Viva Readiness",
         "Appendix A: Source Code — planner/models.py & planner/sorting.py",
         "Appendix B: Source Code — planner/knapsack.py",
         "Appendix C: Source Code — planner/routing.py",
         "Appendix D: Source Code — planner/engine.py & main.py",
         "Appendix E: Source Code — tests.py & benchmarks.py",
+        "Appendix F: Source Code — app.py & frontend/ (HTML, CSS, JS)",
     ]:
         doc.add_paragraph(item, space_after=40)
 
@@ -334,8 +335,9 @@ def build_report() -> None:
     doc.add_bullet("Approximation & Local Search (NN-TSP + 2-opt + Or-opt): ", "Builds and refines a closed delivery tour, verified on small inputs with Held-Karp exact DP.")
 
     doc.add_paragraph(
-        "The prototype was validated with 13 automated unit tests (all passing) and profiled on 15, 250, and 1,200 parcels "
-        "across 12, 120, and 350 road hubs. On the 1,200-parcel stress test, naive O(k^3) 2-opt refinement dominated runtime "
+        "The prototype was validated with 14 automated unit tests (all passing) and profiled on 15, 250, and 1,200 parcels "
+        "across 12, 120, and 350 road hubs. It also includes a dynamic HTML/CSS/JS web dashboard served by a lightweight "
+        "Python HTTP backend (app.py). On the 1,200-parcel stress test, naive O(k^3) 2-opt refinement dominated runtime "
         "(506.40 ms); replacing it with O(1) edge-delta 2-opt and Or-opt reduced routing refinement to 16.26 ms (a 31.1x speedup) "
         "and brought the entire pipeline down to 126.3 ms."
     )
@@ -528,11 +530,11 @@ def build_report() -> None:
             ["T01–T04", "Merge, 3-Way Quick, Heap & Insertion Sort match sorted(); stability on ties; empty/single lists", "PASS (4/4)"],
             ["T05–T07", "2D DP matches exhaustive 2^n brute force (15 trials), Top-Down Memo DP & 1D DP; cap=0 & overweight", "PASS (3/3)"],
             ["T08–T10", "Dijkstra & Early-Exit Dijkstra match Floyd-Warshall (O(V^3)); negative edge weight rejected", "PASS (3/3)"],
-            ["T11–T13", "Held-Karp exact TSP bounds Or-opt <= 2-opt <= NN; multi-trip completeness; disconnected island guard", "PASS (3/3)"],
+            ["T11–T14", "Held-Karp exact TSP bounds Or-opt <= 2-opt <= NN; multi-trip completeness; island guard; live Web API test", "PASS (4/4)"],
         ],
         col_widths=[1200, 6760, 1400],
     )
-    doc.add_image("screen_4_tests.png", "Screenshot 4: Output of unittest suite showing all 13 tests passing in 0.047 s.", max_width_in=6.1)
+    doc.add_image("screen_4_tests.png", "Screenshot 4: Output of unittest suite showing all 14 tests passing in 0.257 s.", max_width_in=6.1)
 
     doc.add_heading("5.2 Component Benchmarks & Algorithmic Observations", level=2)
     s_data = metrics["sorting"]
@@ -601,18 +603,29 @@ def build_report() -> None:
     )
 
     # --- 6. Phase 5 ---
-    doc.add_heading("6. Phase 5: Final Report, Demonstration & Viva Readiness", level=1)
-    doc.add_heading("6.1 Project Structure & Execution Steps", level=2)
+    doc.add_heading("6. Phase 5: Final Report, Interactive Web UI & Viva Readiness", level=1)
+    doc.add_heading("6.1 Dynamic HTML / CSS / JS Web Frontend (app.py + frontend/)", level=2)
+    doc.add_paragraph(
+        "To make the planner interactive for live demonstrations and custom testing, a zero-dependency Python HTTP server "
+        "(app.py) serves a dynamic dashboard built with semantic HTML5, responsive CSS Grid (styles.css), and vanilla "
+        "JavaScript (app.js). Users can switch datasets, drag the vehicle capacity slider, toggle Or-opt or Nearest-Neighbour "
+        "route overlays, add or remove parcels live, inspect the 0/1 Knapsack DP table heatmap, and hover over hubs on the "
+        "interactive SVG Gurugram road network to inspect arrival ETAs."
+    )
+    doc.add_image("screen_6_frontend_ui.png", "Screenshot 6: Live interactive HTML/CSS/JS frontend connected to the Python backend.", max_width_in=6.3)
+
+    doc.add_heading("6.2 Project Structure & Execution Steps", level=2)
     doc.add_table(
         ["File / Folder", "Purpose"],
         [
+            ["app.py & frontend/", "Python HTTP JSON API + dynamic HTML/CSS/JS dashboard with SVG route map"],
             ["main.py", "CLI entry point for single-trip & multi-trip planning + JSON export"],
             ["planner/models.py", "Parcel, RoadNetwork, TripSummary dataclasses and CSV I/O"],
             ["planner/sorting.py", "Merge Sort, 3-Way Quick Sort, Heap Sort, Insertion Sort"],
             ["planner/knapsack.py", "2D DP with traceback, Top-Down Memo DP, 1D DP, Greedy baselines"],
             ["planner/routing.py", "Dijkstra, Early-Exit Dijkstra, Floyd-Warshall, NN-TSP, 2-opt, Or-opt, Held-Karp"],
             ["planner/engine.py", "End-to-end single-trip and multi-trip dispatch engine"],
-            ["tests.py & benchmarks.py", "13 unit tests + dataset generator & step-by-step profiler"],
+            ["tests.py & benchmarks.py", "14 unit tests + dataset generator & step-by-step profiler"],
             ["visuals.py", "Generates architecture diagram, route map, charts, and terminal screenshots"],
             ["data/ & outputs/", "Small/medium/large CSV datasets, JSON outputs, PNG figures, and run logs"],
         ],
@@ -620,13 +633,14 @@ def build_report() -> None:
     )
     doc.add_code_block(
         "cd daa_courier_capstone\n"
+        "python3 app.py                  # Launch interactive Web UI at http://127.0.0.1:8000\n"
         "python3 main.py --all-trips     # Sample Gurugram dispatch + multi-trip schedule\n"
-        "python3 tests.py                # Verify 13/13 correctness tests\n"
+        "python3 tests.py                # Verify 14/14 correctness tests\n"
         "python3 benchmarks.py           # Run scaling benchmarks & export metrics JSON\n"
         "python3 visuals.py              # Regenerate figures, charts & terminal captures"
     )
 
-    doc.add_heading("6.2 Viva Questions & Answers", level=2)
+    doc.add_heading("6.3 Viva Questions & Answers", level=2)
     doc.add_table(
         ["Viva Question", "Concise Answer"],
         [
@@ -640,7 +654,7 @@ def build_report() -> None:
         col_widths=[3400, 5960],
     )
 
-    doc.add_heading("6.3 Conclusion & Originality Declaration", level=2)
+    doc.add_heading("6.4 Conclusion & Originality Declaration", level=2)
     doc.add_paragraph(
         "The Mini-Courier Planner demonstrates how sorting, dynamic programming, shortest-path graph algorithms, and "
         "TSP local-search approximations work together as a practical courier dispatch pipeline. Every component was "
@@ -662,6 +676,7 @@ def build_report() -> None:
         ("Appendix C: Source Code — planner/routing.py", ["planner/routing.py"]),
         ("Appendix D: Source Code — planner/engine.py & main.py", ["planner/engine.py", "main.py"]),
         ("Appendix E: Source Code — tests.py & benchmarks.py", ["tests.py", "benchmarks.py"]),
+        ("Appendix F: Source Code — app.py & frontend/ (HTML, CSS, JS)", ["app.py", "frontend/index.html", "frontend/styles.css", "frontend/app.js"]),
     ]
     for title, rel_paths in appendices:
         doc.add_page_break()

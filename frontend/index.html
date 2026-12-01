@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Courier Planner — DAA Capstone</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DAA</div>
+      <div>
+        <h1>Mini-Courier Planner</h1>
+        <p>Merge Sort &bull; 0/1 Knapsack DP &bull; Dijkstra &bull; Nearest-Neighbour TSP + 2-opt &amp; Or-opt</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="backendStatus" class="status-pill status-connecting">Connecting...</span>
+      <button id="runBtn" class="btn btn-primary" type="button">Run Planner</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Control Panel -->
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>1. Dataset &amp; Vehicle Config</h2>
+        <div class="field">
+          <label for="datasetSelect">Network &amp; Manifest Preset</label>
+          <select id="datasetSelect">
+            <option value="small">Small — Gurugram (15 parcels, 12 hubs)</option>
+            <option value="medium">Medium — City (250 parcels, 120 hubs)</option>
+            <option value="large">Large — Stress Test (1,200 parcels, 350 hubs)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="capacityRange">Vehicle Capacity (kg)</label>
+            <strong id="capacityValue">45 kg</strong>
+          </div>
+          <input id="capacityRange" type="range" min="15" max="500" step="1" value="45" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="speedInput">Speed (km/h)</label>
+            <input id="speedInput" type="number" min="10" max="120" value="40" />
+          </div>
+          <div class="field">
+            <label for="stopMinInput">Stop Time (min)</label>
+            <input id="stopMinInput" type="number" min="0" max="30" value="5" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input id="orOptToggle" type="checkbox" checked />
+            <span>Enable Or-opt Relocation</span>
+          </label>
+          <label class="toggle">
+            <input id="nnOverlayToggle" type="checkbox" />
+            <span>Overlay Nearest-Neighbour Tour</span>
+          </label>
+          <label class="toggle">
+            <input id="multiTripToggle" type="checkbox" checked />
+            <span>Compute Multi-Trip Queue</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" id="customParcelPanel">
+        <div class="panel-header-row">
+          <h2>2. Live Parcel Editor</h2>
+          <button id="resetParcelsBtn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+        </div>
+        <form id="addParcelForm" class="parcel-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="pId">Parcel ID</label>
+              <input id="pId" type="text" value="CR116" maxlength="8" required />
+            </div>
+            <div class="field">
+              <label for="pDest">Hub</label>
+              <select id="pDest"></select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="pWeight">Wt (kg)</label>
+              <input id="pWeight" type="number" min="1" max="80" value="6" required />
+            </div>
+            <div class="field">
+              <label for="pPrio">Prio (1-5)</label>
+              <input id="pPrio" type="number" min="1" max="5" value="5" required />
+            </div>
+            <div class="field">
+              <label for="pDeadline">DL (hr)</label>
+              <input id="pDeadline" type="number" min="0.5" max="24" step="0.5" value="3.5" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pTier">Tier</label>
+              <select id="pTier">
+                <option value="EXPRESS">EXPRESS</option>
+                <option value="STANDARD">STANDARD</option>
+              </select>
+            </div>
+            <div class="field align-end">
+              <button class="btn btn-secondary full-w" type="submit">+ Add Parcel</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="manifest-mini">
+          <div class="manifest-count" id="manifestCount">15 parcels queued</div>
+          <div id="manifestList" class="manifest-list"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Output Area -->
+    <section class="workspace">
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-label">Optimal Utility (0/1 DP)</div>
+          <div class="kpi-value" id="kpiUtility">—</div>
+          <div class="kpi-sub" id="kpiUtilitySub">vs Greedy baselines</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Vehicle Capacity Used</div>
+          <div class="kpi-value" id="kpiWeight">—</div>
+          <div class="progress-track"><div id="weightBar" class="progress-fill"></div></div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Optimized Route Distance</div>
+          <div class="kpi-value" id="kpiDistance">—</div>
+          <div class="kpi-sub" id="kpiDistanceSub">NN vs 2-opt + Or-opt</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">SLA Deadlines &amp; Runtime</div>
+          <div class="kpi-value" id="kpiSla">—</div>
+          <div class="kpi-sub" id="kpiRuntime">Python backend timing</div>
+        </article>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="tabRoute" type="button">Route Map &amp; SLA</button>
+        <button class="tab" data-tab="tabKnapsack" type="button">Sorting &amp; Knapsack DP</button>
+        <button class="tab" data-tab="tabDijkstra" type="button">Dijkstra Matrix</button>
+        <button class="tab" data-tab="tabMultiTrip" type="button">Multi-Trip Schedule</button>
+        <button class="tab" data-tab="tabBenchmarks" type="button">Benchmark Explorer</button>
+      </nav>
+
+      <!-- Tab 1: Route Map & SLA -->
+      <div id="tabRoute" class="tab-panel active">
+        <div class="split-2">
+          <div class="card map-card">
+            <div class="card-head">
+              <h3>Interactive Road Network &amp; Delivery Tour</h3>
+              <span class="badge badge-teal" id="tourOptBadge">Held-Karp Check</span>
+            </div>
+            <div id="svgContainer" class="svg-wrap">
+              <svg id="networkSvg" viewBox="-4.6 -3.4 9.0 10.2" aria-label="Courier Road Network"></svg>
+              <div id="mapTooltip" class="map-tooltip hidden"></div>
+            </div>
+            <div class="map-legend">
+              <span><i class="dot dot-hub"></i> Central Depot (HUB)</span>
+              <span><i class="dot dot-stop"></i> Active Delivery Stop</span>
+              <span><i class="dot dot-transit"></i> Transit / Unused Hub</span>
+              <span><i class="line line-opt"></i> Optimized Route</span>
+              <span><i class="line line-nn"></i> Nearest-Neighbour (Overlay)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Tour Comparison &amp; Road Expansion</h3>
+            </div>
+            <div id="tourSummaryBox" class="tour-summary"></div>
+            <h4 class="subhead">Delivery SLA Check (ETA vs Deadline)</h4>
+            <div class="table-scroll">
+              <table id="slaTable">
+                <thead>
+                  <tr>
+                    <th>Parcel</th><th>Hub</th><th>ETA</th><th>Deadline</th><th>Slack</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Sorting & Knapsack DP -->
+      <div id="tabKnapsack" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Knapsack Optimality: Exact 0/1 DP vs Greedy Baselines</h3>
+          </div>
+          <div id="greedyBars" class="greedy-bars"></div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Merge-Sorted Parcel Queue (Stable)</h3>
+              <span class="badge badge-slate" id="sortedCountBadge">0 parcels</span>
+            </div>
+            <div class="table-scroll tall">
+              <table id="sortedTable">
+                <thead>
+                  <tr>
+                    <th>#</th><th>ID</th><th>Hub</th><th>Wt</th><th>Prio</th><th>DL</th><th>Tier</th><th>Util</th><th>Trip 1</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>0/1 Knapsack DP Table Heatmap</h3>
+              <span class="badge badge-amber">Highlighted = Packed</span>
+            </div>
+            <div id="dpTableWrap" class="table-scroll tall"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Dijkstra Matrix -->
+      <div id="tabDijkstra" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Pairwise Shortest-Path Distance Matrix (km)</h3>
+            <span class="badge badge-teal">Binary-Heap Dijkstra</span>
+          </div>
+          <div id="dijkstraMatrixWrap" class="table-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Multi-Trip Schedule -->
+      <div id="tabMultiTrip" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Sequential Multi-Trip Dispatch Plan</h3>
+            <span class="badge badge-slate">Clears All Eligible Parcels</span>
+          </div>
+          <div id="multiTripWrap" class="trip-cards"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Benchmark Explorer -->
+      <div id="tabBenchmarks" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Measured Algorithmic Scaling (from benchmark_metrics.json)</h3>
+            <span class="badge badge-teal">13/13 Unit Tests Passing</span>
+          </div>
+          <div id="benchmarkWrap" class="bench-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
